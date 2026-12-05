@@ -49,7 +49,7 @@ interface StorageAdapter {
 ## Milestones
 
 1. Port v1 logic (CSV parser, transfer detection, review rules, loan maths) into a typed core library with unit tests. **Done:** `packages/core`.
-2. React UI with the local IndexedDB store; installable PWA with the phone Quick add screen.
+2. React UI with the local IndexedDB store; installable PWA with the phone Quick add screen. **Done:** `apps/pwa`.
 3. Google Sheets adapter with sync; v1 and v2 can be used side by side on the same sheet.
 4. OneDrive adapter.
 5. NAS server in Docker and its adapter.
