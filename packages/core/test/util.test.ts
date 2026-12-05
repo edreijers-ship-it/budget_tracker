@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMonths, lastMonths, monthEnd, monthsBetween, parseDate, parseNumber } from "../src";
+import { addMonths, round2, lastMonths, monthEnd, monthsBetween, parseDate, parseNumber } from "../src";
 
 describe("parseNumber", () => {
   it.each([
@@ -26,4 +26,8 @@ describe("months", () => {
     expect(lastMonths("2026-02", 3)).toEqual(["2025-12", "2026-01", "2026-02"]);
     expect(monthEnd("2024-02")).toBe("2024-02-29");
   });
+});
+
+describe("round2", () => {
+  it.each([[12.345, 12.35], [-12.345, -12.35], [1.005, 1.01], [-0.5 / 100, -0.01], [0.1 + 0.2, 0.3], [2, 2], [-0, 0]])("%s → %s", (a, b) => expect(round2(a)).toBe(b));
 });

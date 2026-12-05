@@ -1,6 +1,13 @@
 import type { ISODate, MonthKey } from "./model";
 
-export const round2 = (n: number): number => Math.round(n * 100) / 100;
+/**
+ * Round to cents, half away from zero, ignoring binary float noise
+ * (12.345 * 100 is 1234.4999999999998, which plain Math.round would round down).
+ */
+export const round2 = (n: number): number => {
+  const r = Math.round(Number((Math.abs(n) * 100).toPrecision(15))) / 100;
+  return n < 0 ? -r : r;
+};
 export const pad2 = (n: number): string => String(n).padStart(2, "0");
 export const isoOf = (y: number, m: number, d: number): ISODate => `${y}-${pad2(m)}-${pad2(d)}`;
 export const monthKey = (iso: ISODate): MonthKey => iso.slice(0, 7);
