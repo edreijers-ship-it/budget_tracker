@@ -10,6 +10,7 @@ Personal budget tracker for EUR accounts: bank, savings, cash, credit card, inve
 | `apps/offline/budget-tracker.html` | The first single-file version that keeps data only in the browser. |
 | `docs/brief-and-requirements.md` | The original brief. |
 | `docs/standalone-app-plan.md` | Plan for version 2: a standalone phone + PC app with Google Drive, OneDrive or NAS storage. |
+| `packages/core/` | Version 2 core library (TypeScript): CSV import, transfer detection, review rules, loans, plan and sync merge, with unit tests (`npm test`). |
 | `tests/` | Headless browser test of the Sheets sync, import, review, plan, investments and loans, using a mock of the Sheets connector. |
 
 ## Google Sheet layout
