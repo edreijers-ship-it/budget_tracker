@@ -55,8 +55,8 @@ interface StorageAdapter {
 5. NAS server in Docker and its adapter.
 6. Packaging (Capacitor for stores), licensing, website and privacy policy.
 
-## Open questions for Emils
+## Decisions (Emils, 2026-12-05)
 
-- Is App Store / Play Store distribution needed, or is an installable web app enough for the first paying users?
-- Which NAS model is it, and should the server run in Docker there?
-- Should several people share one budget (household mode)? That changes the sync and permission design.
+- **Distribution:** start as an installable browser app (PWA). Store apps (Capacitor) stay on the roadmap as a likely way to monetise later, so the code keeps native packaging in mind from the start.
+- **NAS:** Emils is building one now. The NAS adapter stays at milestone 5; the hardware and Docker support get confirmed when it is ready.
+- **Household:** not needed now. Design for it later: one main account owns the budget and decides what each household member can see (per account, per category, totals only, or nothing). Every record therefore carries an owner field from day one, and sync is written so read-only sharing of chosen data can be added without a migration.
