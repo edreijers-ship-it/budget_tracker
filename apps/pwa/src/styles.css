@@ -20,7 +20,11 @@ label > * { color: var(--text); font-size: .95rem; }
 .tabs button { background: none; border: 0; padding: 8px 12px; color: var(--mut); border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
 .tabs button.on { color: var(--text); border-color: var(--accent); }
 .page { max-width: 1150px; margin: 0 auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-.phone-title { display: none; }
+.page > .phone-title { display: none; }
+.phone-title h1 { margin: 0; font-size: 1.3rem; }
+.syncchip { background: #0e1626; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: .75rem; color: var(--mut); cursor: pointer; margin-bottom: 8px; }
+.syncchip.ok { color: var(--inc); } .syncchip.error, .syncchip.signin { color: var(--warn); border-color: #78350f; }
+.phone-title .syncchip { margin: 0; }
 .bottom, .more { display: none; }
 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
@@ -50,6 +54,7 @@ label > * { color: var(--text); font-size: .95rem; }
 .btn.pri { background: var(--accent); border-color: var(--accent); color: #04261b; font-weight: 600; }
 .btn.danger { background: #7f1d1d; border-color: #991b1b; }
 .btn.wide { width: 100%; }
+label.btn { flex-direction: row; font-size: inherit; color: var(--text); }
 .link { background: none; border: 0; color: var(--accent2); cursor: pointer; padding: 2px 6px; }
 .tag { display: inline-block; font-size: .75rem; padding: 1px 7px; border-radius: 999px; background: #1e293b; color: #cbd5e1; margin-left: 6px; }
 .tag.tr { background: #312e81; color: #c7d2fe; } .tag.ok { background: #064e3b; color: #a7f3d0; } .tag.bad, .warn-tag { background: #78350f; color: #fde68a; }
@@ -96,7 +101,7 @@ tr.click { cursor: pointer; } tr.click:hover { background: #18223a; }
 @media (max-width: 700px) {
   .top { display: none; }
   .page { padding: 12px 12px 90px; }
-  .phone-title { display: block; font-size: 1.3rem; }
+  .page > .phone-title { display: flex; }
   .g2 { grid-template-columns: 1fr; }
   .stat .val { font-size: 1.2rem; }
   .filters { grid-template-columns: 1fr 1fr; } .filters input { grid-column: 1 / -1; }

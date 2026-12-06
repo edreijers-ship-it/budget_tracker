@@ -201,7 +201,7 @@ export async function exportBackup(): Promise<Backup> {
     app: "budget-tracker", version: 1, exportedAt: new Date().toISOString(),
     accounts: await db.accounts.toArray(), transactions: await db.transactions.toArray(),
     budgets: await db.budgets.toArray(), planned: await db.planned.toArray(),
-    meta: (await db.meta.toArray()).filter((m) => m.key !== "ownerId"),
+    meta: (await db.meta.toArray()).filter((m) => m.key !== "ownerId" && m.key !== "sync"),
   };
 }
 

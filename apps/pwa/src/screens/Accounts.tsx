@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ACCOUNT_TYPES, type Account, type AccountType, balance } from "@budget/core";
 import { loadDemo } from "../demo";
 import { type Backup, deleteAccount, exportBackup, restoreBackup, saveAccount, todayISO, wipeAll } from "../store";
+import { SyncCard } from "./SyncCard";
 import { Empty, TYPE_ICON, TYPE_NAME, money, readAmount, useData, useToast } from "../ui";
 
 export function Accounts() {
@@ -69,9 +70,10 @@ export function Accounts() {
         </>}
         <button className="btn pri wide">Add account</button>
       </form>
+      <SyncCard />
       <div className="card">
         <h3>Your data</h3>
-        <p className="mut small">Everything is stored on this device only, and works without a connection. Syncing with Google Drive, OneDrive or your own NAS comes next. Until then, download a backup now and then.</p>
+        <p className="mut small">Everything is kept on this device and works without a connection. A backup file is a good idea now and then. Restoring a backup, loading the demo or deleting all data stops syncing on this device, so the sheet is never overwritten by accident.</p>
         <div className="row">
           <button className="btn" onClick={download}>Download backup</button>
           <label className="btn">Restore backup<input type="file" accept="application/json,.json" hidden onChange={(e) => restore(e.target.files?.[0])} /></label>
