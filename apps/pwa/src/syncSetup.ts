@@ -1,12 +1,13 @@
+import { DEFAULT_GOOGLE_CLIENT_ID } from "./config";
 import { SheetsApi, googleTokenProvider } from "./google";
 import { SyncEngine } from "./sync";
 
 /**
- * The Google OAuth client id comes from the build (VITE_GOOGLE_CLIENT_ID, set on the
- * hosted site) or is pasted in Accounts & data, which is handy for local testing.
+ * The Google OAuth client id is built in (config.ts, or VITE_GOOGLE_CLIENT_ID at build time).
+ * One pasted in Accounts & data, kept on that device, takes precedence.
  */
 const KEY = "bt.googleClientId";
-export const builtInClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) ?? "";
+export const builtInClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) || DEFAULT_GOOGLE_CLIENT_ID;
 export const clientId = (): string => localStorage.getItem(KEY) || builtInClientId;
 export const setClientId = (id: string) => { if (id.trim()) localStorage.setItem(KEY, id.trim()); else localStorage.removeItem(KEY); reset(); };
 
