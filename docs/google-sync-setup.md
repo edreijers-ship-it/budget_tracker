@@ -32,7 +32,7 @@ While the app is in Testing, Google shows an "unverified app" warning at sign-in
 
 ## 3. Give the client ID to the app
 
-Either:
+The client ID for this project is already built in (`apps/pwa/src/config.ts`). For a different Google Cloud project, either:
 
 - **For the hosted app:** GitHub → Settings → Secrets and variables → Actions → **Variables** → New repository variable named `GOOGLE_CLIENT_ID` with the client ID. Then re-run the pages workflow. (A client ID isn't a secret; it only works from the origins listed above.)
 - **Or on one device:** in the app, open Accounts & data → Sync with Google Sheets and paste it into "Google client ID".
