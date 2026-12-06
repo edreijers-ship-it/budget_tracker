@@ -84,6 +84,7 @@ try {
     await page.goto(url + "#quick"); await page.waitForTimeout(300);
     await page.screenshot({ path: `${process.env.SHOTS}/phone-quick.png` });
   }
+  await syncScenario(browser, url, check, errors);
   check(errors.length === 0, `no console errors${errors.length ? ": " + errors.join(" | ") : ""}`);
 } catch (e) {
   failed = true;
@@ -93,3 +94,63 @@ try {
   await server.close();
 }
 process.exit(failed ? 1 : 0);
+
+/** Google sign-in and the Sheets API are faked at the network level; the app code is the real build. */
+async function syncScenario(browser, url, check, errors) {
+  const ID = "1zaJ-x_PTe8rZ_HW3cH_5eK-6JeWatcr";
+  const H = {
+    Transactions: ["id", "date", "description", "amount", "category", "accountId", "isTransfer", "transferPairId", "createdAt", "deleted", "isValuation", "plannedId", "reviewReason"],
+    Accounts: ["id", "name", "type", "startingBalance", "order", "deleted", "monthlyPrincipal", "monthlyInterest", "endDate"],
+    Planned: ["id", "name", "kind", "amount", "category", "accountId", "dayOfMonth", "repeat", "month", "deleted", "toAccountId"],
+    Budgets: ["category", "monthlyBudget"], Settings: ["key", "value"],
+  };
+  const tabs = {
+    Transactions: [H.Transactions, ["v1t1", "2026-12-01", "Rimi from the Claude app", -12.5, "Groceries", "acc_swed", false, "", "", false, false, "", ""]],
+    Accounts: [H.Accounts, ["acc_swed", "Swedbank", "bank", 1850, 0, false, "", "", ""]],
+    Planned: [H.Planned], Budgets: [H.Budgets, ["Groceries", 420]], Settings: [H.Settings],
+  };
+  const unq = (v) => (typeof v === "string" && v.startsWith("'") ? v.slice(1) : v);
+  const setRange = (range, values) => {
+    const m = range.match(/^(\w+)!A(\d+)/); const t = tabs[m[1]];
+    values.forEach((row, i) => { while (t.length < +m[2] + i) t.push([]); t[+m[2] - 1 + i] = row.map(unq); });
+  };
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => localStorage.setItem("bt.googleClientId", "test-client.apps.googleusercontent.com"));
+  await ctx.route("https://accounts.google.com/gsi/client", (r) => r.fulfill({ contentType: "text/javascript", body: `
+    window.google = { accounts: { oauth2: {
+      initTokenClient: (c) => ({ callback: c.callback, requestAccessToken() { setTimeout(() => c.callback({ access_token: "fake", expires_in: 3600 }), 10); } }),
+      revoke() {} } } };` }));
+  await ctx.route("https://sheets.googleapis.com/**", async (r) => {
+    const req = r.request(), u = new URL(req.url()), path = decodeURIComponent(u.pathname), body = req.postDataJSON?.() ?? null;
+    const json = (x) => r.fulfill({ contentType: "application/json", body: JSON.stringify(x) });
+    if (path.endsWith(ID) && req.method() === "GET") return json(u.searchParams.get("fields") === "properties.title" ? { properties: { title: "Budget Tracker Data" } } : { sheets: Object.keys(tabs).map((title) => ({ properties: { title } })) });
+    if (path.endsWith("values:batchGet")) return json({ valueRanges: u.searchParams.getAll("ranges").map((x) => ({ values: tabs[x.split("!")[0]].filter((row) => row.length) })) });
+    if (path.endsWith("values:batchUpdate")) { body.data.forEach((d) => setRange(d.range, d.values)); return json({}); }
+    if (path.endsWith("values:batchClear")) { body.ranges.forEach((x) => { const m = x.match(/^(\w+)!A(\d+):[A-Z](\d+)/); for (let i = +m[2]; i <= +m[3]; i++) tabs[m[1]][i - 1] = []; }); return json({}); }
+    if (path.endsWith(":append")) { tabs.Transactions.push(...body.values.map((row) => row.map(unq))); return json({}); }
+    return r.fulfill({ status: 400, body: "unhandled " + path });
+  });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(url + "#accounts");
+  await page.getByPlaceholder("https://docs.google.com/spreadsheets/d/…").fill(`https://docs.google.com/spreadsheets/d/${ID}/edit`);
+  await page.getByRole("button", { name: "Connect this sheet" }).click();
+  await page.getByText("Syncing with Budget Tracker Data").waitFor();
+  await page.getByText(/Synced /).first().waitFor();
+  await page.goto(url + "#dashboard");
+  await page.getByText("Swedbank").first().waitFor({ timeout: 5000 });
+  check(true, "sync: the Claude app's sheet loads into the app");
+  await page.goto(url + "#quick");
+  await page.getByLabel("Amount").fill("7");
+  await page.getByRole("button", { name: "Save" }).click();
+  for (let i = 0; i < 40 && !tabs.Transactions.some((r) => r[3] === -7); i++) await page.waitForTimeout(250);
+  check(tabs.Transactions.some((r) => r[3] === -7 && r[2] === "Groceries"), "sync: a quick add reaches the sheet within seconds");
+  tabs.Transactions[1][2] = "Edited in the Claude app";
+  await page.getByRole("button", { name: /Synced|Syncing/ }).first().click();
+  await page.getByRole("button", { name: "Sync now" }).click();
+  await page.goto(url + "#transactions");
+  await page.getByText("Edited in the Claude app").waitFor({ timeout: 8000 });
+  check(true, "sync: an edit made in the sheet shows up in the app");
+  if (process.env.SHOTS) { await page.goto(url + "#accounts"); await page.waitForTimeout(400); await page.screenshot({ path: `${process.env.SHOTS}/sync-card.png`, fullPage: true }); }
+  await ctx.close();
+}

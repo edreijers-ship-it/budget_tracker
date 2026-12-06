@@ -3,7 +3,7 @@ import type { Account, Budget, PlannedItem, Transaction } from "@budget/core";
 
 /** Small settings rows (owner id, categories, rejected transfer pairs, settings), each with its own change time. */
 export interface MetaRow {
-  key: "ownerId" | "categories" | "rejectedPairs" | "settings";
+  key: "ownerId" | "categories" | "rejectedPairs" | "settings" | "sync";
   value: unknown;
   updatedAt: string;
 }

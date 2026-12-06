@@ -50,7 +50,7 @@ interface StorageAdapter {
 
 1. Port v1 logic (CSV parser, transfer detection, review rules, loan maths) into a typed core library with unit tests. **Done:** `packages/core`.
 2. React UI with the local IndexedDB store; installable PWA with the phone Quick add screen. **Done:** `apps/pwa`.
-3. Google Sheets adapter with sync; v1 and v2 can be used side by side on the same sheet.
+3. Google Sheets adapter with sync; v1 and v2 can be used side by side on the same sheet. **Done:** three-way merge against the last synced copy, so the sheet keeps v1's exact layout (no extra columns). Uses the full `spreadsheets` scope for now, so it can open the sheet v1 already made; switch to `drive.file` + Google Picker before a public release. Setup: `docs/google-sync-setup.md`.
 4. OneDrive adapter.
 5. NAS server in Docker and its adapter.
 6. Packaging (Capacitor for stores), licensing, website and privacy policy.
