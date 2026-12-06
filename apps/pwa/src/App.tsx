@@ -2,6 +2,9 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { type ReactNode, useEffect, useState } from "react";
 import { detectTransfers, reviewQueue } from "@budget/core";
 import { loadData } from "./store";
+import { useSyncStatus } from "./sync";
+import { syncEngine } from "./syncSetup";
+import { statusText } from "./screens/SyncCard";
 import { DataContext, ToastProvider } from "./ui";
 import { Accounts } from "./screens/Accounts";
 import { Budgets } from "./screens/Budgets";
@@ -28,6 +31,8 @@ const TABS: Tab[] = [
   { id: "accounts", label: "Accounts & data", icon: "⚙️", view: () => <Accounts /> },
 ];
 
+const chip = (s: string) => ({ syncing: "⟳ Syncing", ok: "✓ Synced", offline: "Offline", signin: "Sign in to sync", error: "⚠ Sync problem" } as Record<string, string>)[s] ?? "";
+
 const initialTab = () => {
   const h = location.hash.slice(1);
   return TABS.some((t) => t.id === h) ? h : matchMedia("(max-width: 700px)").matches ? "quick" : "dashboard";
@@ -37,6 +42,8 @@ export function App() {
   const data = useLiveQuery(loadData, []);
   const [tab, setTab] = useState(initialTab);
   const [more, setMore] = useState(false);
+  const sync = useSyncStatus();
+  useEffect(() => { void syncEngine()?.start(); return () => syncEngine()?.stop(); }, []);
   useEffect(() => {
     const on = () => setTab(initialTab());
     addEventListener("hashchange", on);
@@ -54,7 +61,8 @@ export function App() {
     <DataContext.Provider value={data}>
       <ToastProvider>
         <header className="top">
-          <div className="brand">💶 Budget Tracker</div>
+          <div className="row sp"><div className="brand">💶 Budget Tracker</div>
+            {sync.state !== "off" && <button className={`syncchip ${sync.state}`} onClick={() => go("accounts")} title={statusText(sync)}>{chip(sync.state)}</button>}</div>
           <nav className="tabs" aria-label="Sections">
             {TABS.map((t) => (
               <button key={t.id} className={t.id === tab ? "on" : ""} onClick={() => go(t.id)}>
@@ -64,7 +72,8 @@ export function App() {
           </nav>
         </header>
         <main className="page" data-tab={tab}>
-          <h1 className="phone-title">{current.label}</h1>
+          <div className="row sp phone-title"><h1>{current.label}</h1>
+            {sync.state !== "off" && <button className={`syncchip ${sync.state}`} onClick={() => go("accounts")} title={statusText(sync)}>{chip(sync.state)}</button>}</div>
           {current.view()}
         </main>
         <nav className="bottom" aria-label="Phone sections">
